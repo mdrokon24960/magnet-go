@@ -1,0 +1,109 @@
+syntax = "proto3";
+package proto;
+option go_package = "github.com/magnet/infra/proto;proto";
+
+// ── Token ──────────────────────────────────────────────────────────────────
+
+service IdentityService {
+  rpc ValidateToken        (ValidateTokenRequest)        returns (ValidateTokenResponse);
+  rpc GetUserPermissions   (GetUserPermissionsRequest)   returns (GetUserPermissionsResponse);
+  rpc GetUserByID          (GetUserByIDRequest)          returns (UserResponse);
+  rpc ListRoles            (ListRolesRequest)            returns (ListRolesResponse);
+  rpc ListPermissions      (ListPermissionsRequest)      returns (ListPermissionsResponse);
+  rpc ListUsers            (ListUsersRequest)            returns (ListUsersResponse);
+  rpc ProvisionUser        (ProvisionUserRequest)        returns (UserResponse);
+  rpc DeleteUser           (DeleteUserRequest)           returns (DeleteUserResponse);
+  rpc UpdateUserStatus     (UpdateUserStatusRequest)     returns (UpdateUserStatusResponse);
+  rpc UpdateUserRole       (UpdateUserRoleRequest)       returns (UpdateUserRoleResponse);
+  rpc CreateRole           (CreateRoleRequest)           returns (RoleResponse);
+  rpc UpdateRole           (UpdateRoleRequest)           returns (RoleResponse);
+  rpc DeleteRole           (DeleteRoleRequest)           returns (DeleteRoleResponse);
+}
+
+message ListPermissionsRequest {}
+message ListPermissionsResponse { repeated PermissionResponse permissions = 1; }
+message PermissionResponse {
+  string id          = 1;
+  string slug        = 2;
+  string resource    = 4;
+}
+
+message ListRolesRequest {}
+message ListRolesResponse { repeated RoleResponse roles = 1; }
+message RoleResponse {
+  string id          = 1;
+  string name        = 2;
+  string description = 3;
+  bool   is_system   = 4;
+  repeated string permissions = 5;
+}
+
+message ValidateTokenRequest  { string token = 1; }
+message ValidateTokenResponse {
+  bool   valid       = 1;
+  string user_id     = 2;
+  string email       = 3;
+  repeated string roles = 4;
+}
+
+message GetUserPermissionsRequest  { string user_id = 1; }
+message GetUserPermissionsResponse { repeated string permissions = 1; }
+
+message GetUserByIDRequest { string user_id = 1; }
+message UserResponse {
+  string user_id      = 1;
+  string username     = 2;
+  string email        = 3;
+  string status       = 4;
+  repeated string roles = 5;
+}
+
+message ListUsersRequest  { int32 page = 1; int32 page_size = 2; }
+message ListUsersResponse { repeated UserResponse users = 1; int32 total = 2; }
+
+message UpdateUserRoleRequest  { string user_id = 1; string role_name = 2; bool revoke = 3; }
+message UpdateUserRoleResponse { bool success = 1; }
+
+message ProvisionUserRequest {
+  string username = 1;
+  string email    = 2;
+  string password = 3;
+}
+
+message DeleteUserRequest {
+  string user_id = 1;
+}
+
+message DeleteUserResponse {
+  bool success = 1;
+}
+
+message UpdateUserStatusRequest {
+  string user_id = 1;
+  string status  = 2; // e.g. "active", "disabled"
+}
+
+message UpdateUserStatusResponse {
+  bool success = 1;
+}
+
+message CreateRoleRequest {
+  string name        = 1;
+  string description = 2;
+  repeated string permissions = 3;
+}
+
+message UpdateRoleRequest {
+  string role_id     = 1;
+  string description = 2;
+  repeated string permissions = 3;
+}
+
+
+message DeleteRoleRequest {
+  string role_id = 1;
+}
+
+message DeleteRoleResponse {
+  bool success = 1;
+}

@@ -1,0 +1,38 @@
+# Production overrides — backend only, no frontend hosting.
+# Use with:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Changes vs dev:
+#  - Only port 80 (nginx) exposed to host — all other ports internal
+#  - mailpit disabled (real SMTP via .env)
+
+services:
+  postgres:
+    ports: !reset []
+
+  rabbitmq:
+    ports: !reset []
+
+  redis:
+    ports: !reset []
+
+  identity:
+    ports: !reset []
+
+  ticket:
+    ports: !reset []
+
+  ai-classifier:
+    ports: !reset []
+
+  admin-gateway:
+    ports: !reset []
+
+  mailpit:
+    profiles: ["dev"]   # excluded from production
+
+  nginx:
+    ports:
+      - "80:80"
+    volumes:
+      - ./deployments/nginx/nginx.conf:/etc/nginx/nginx.conf:ro

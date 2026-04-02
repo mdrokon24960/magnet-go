@@ -1,0 +1,10 @@
+go 1.22
+
+use (
+	./infra
+	./services/admin-gateway
+	./services/ai-classifier
+	./services/identity
+	./services/notification
+	./services/ticket
+)
